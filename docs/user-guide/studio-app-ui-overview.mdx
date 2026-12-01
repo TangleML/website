@@ -23,6 +23,7 @@ The dashboard sidebar contains the following entries:
 - **My Dashboard** — overview of favorites, recently viewed items, recently used components, and your runs.
 - **All Pipelines** — your pipelines, with a preview of favorited pipelines on top. On deployments with [remote pipelines](/docs/user-guide/remote-pipelines), the pipelines saved on the backend are listed here too.
 - **All Runs** — every pipeline run on your TangleML instance, with a filter bar for narrowing results.
+- **Projects** — your projects, each grouping the pipelines, documents, and runs of one piece of work. Marked **Beta**, and shown only once a backend is configured and reachable. On deployments with [Tangent](/docs/user-guide/tangent) this entry reads **Tangent** and moves to the top of the list. See [Projects](/docs/user-guide/projects).
 - **Components** — a searchable browser for User Components, the Standard Library, and Published Components.
 - **Favorites** — every pipeline and run you've starred, in a single grid with search and pagination.
 - **Recently Viewed** — the pipelines, runs, components, and guided tours you've most recently opened.
@@ -37,6 +38,7 @@ The **My Dashboard** view is the landing page when you visit the dashboard. It s
 - **Favorites** — up to five most recently starred pipelines or runs. Hover a row to reveal an inline **X** button that removes the item from favorites without leaving the page.
 - **Recently Viewed** — up to five most recently opened items — pipelines, runs, components, or guided tours — with a relative timestamp showing when you last viewed each one.
 - **Recently Used Components** — up to five most recently opened components from the Components view.
+- **My Projects** — up to eight of your [projects](/docs/user-guide/projects) as cards, with **View all projects →**. Shown once a backend is configured and reachable; until you have a project it reads **No projects yet.**
 - **My Runs** — a compact list of up to ten runs you created, ordered by most recent first.
 
 Each preview block has a **View all →** link in the heading that takes you to the full view for that section.
@@ -137,7 +139,9 @@ Some preferences only make sense when the feature they configure is switched on 
 
 Enable or disable features that are still under active development. Beta features are toggled per-browser and do not affect other users.
 
-Not every entry here is off by default. A beta feature that has been released to everyone still appears in this list, switched on, so you can opt out of it if you would rather not have it. [Component Search](/docs/user-guide/component-search) and the [Published Components Library](/docs/component-development/published-components-library) are both on by default in this way.
+Not every entry here is off by default. A beta feature that has been released to everyone still appears in this list, switched on, so you can opt out of it if you would rather not have it. [Component Search](/docs/user-guide/component-search), the [Published Components Library](/docs/component-development/published-components-library), [Projects](/docs/user-guide/projects), and [Tangent](/docs/user-guide/tangent) are all on by default in this way.
+
+Some entries depend on another. **Tangent** depends on **Projects**: turning Projects off also takes Tangent away, and turning Projects back on restores whatever you had chosen for Tangent. Whoever builds Studio can also leave Tangent out of a deployment entirely, in which case its switch cannot be turned on once it is off.
 
 ### Secrets
 
@@ -155,7 +159,7 @@ To use a secret in a task argument, open the argument's lightning-bolt menu, cho
 
 ### AI Configuration
 
-Configure the AI provider that powers Studio's AI-assisted features, such as AI search in [Component Search](/docs/user-guide/component-search). The page is titled **AI Provider Settings**, and a status line under the title says whether a provider is configured.
+Configure the AI provider that powers Studio's AI-assisted features, such as AI search in [Component Search](/docs/user-guide/component-search) and the agent in [Tangent](/docs/user-guide/tangent). The page is titled **AI Provider Settings**, and a status line under the title says whether a provider is configured.
 
 There are two ways to reach a provider, chosen with the **Bring your own key** switch:
 
@@ -173,6 +177,10 @@ The **Model** control picks the model and, for models that support it, how much 
 **Save and test AI** sends a short test request and saves the settings only if it succeeds. In proxy mode, where there is nothing to save, the button reads **Test AI**. A failed test reports the provider's status and error. With **Bring your own key** on, **Clear** removes the saved provider settings.
 
 Until a provider is configured, AI-assisted features stay disabled and say so in place — ordinary search and editing are unaffected.
+
+### VS Code Extension
+
+Shown while [Tangent](/docs/user-guide/tangent) is on. The page, **VS Code Extension: Manual install and upgrade**, offers **Download .vsix** and install instructions under **Cursor** and **Visual Studio Code** tabs. The extension connects an editor on your machine to a Tangent project. Whether the download is available depends on your deployment serving the extension.
 
 ## Best practices
 

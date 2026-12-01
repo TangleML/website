@@ -85,7 +85,10 @@ Artifacts may become unavailable after their retention period has elapsed, or be
 
 - **Artifact unavailable** — the artifact could not be found in storage (HTTP 404). When a retention period is configured, the notice mentions that the artifact may have expired and includes the retention window.
 - **Too large to preview** — the artifact exceeds the 50 MB inline preview limit. Parquet artifacts are exempt from this limit (see [Parquet artifacts](#parquet-artifacts) below).
-- **Failed to load artifact** — an unexpected error occurred while fetching the artifact. The HTTP status code and message are included to help diagnose the issue.
+- **Can't preview this file** — a Parquet file is compressed with a codec the in-browser viewer cannot decode. The notice names the codec, for example _"Unsupported compression codec: ZSTD. Only uncompressed and Snappy-compressed Parquet files can be previewed."_ See [Parquet artifacts](#parquet-artifacts).
+- **Failed to load artifact** — an unexpected error occurred. When a request to the backend or to storage failed, the notice gives its HTTP status, such as `An unexpected error occurred (502 Bad Gateway).`, and a small line underneath says which request it was: `Failed to get signed URL.`, `Failed to load artifact info.`, or `Failed to fetch artifact.`. When a retention period is configured, the note that the artifact may have expired is added here too. For any other failure, such as a file that cannot be decoded, the line underneath gives the error's own message instead.
+
+The same notices appear wherever an artifact is previewed: in the preview dialog in the run view, on the [standalone preview page](#standalone-artifact-preview-page), and in each pane of the artifact comparison in [Compare Runs](/docs/user-guide/compare-runs).
 
 Artifact metadata such as size and hash remains visible even when the underlying data is no longer available.
 
@@ -150,6 +153,7 @@ This has a few consequences worth knowing:
 
 - **Large Parquet files open quickly, at any size.** Because the viewer never downloads the whole file, Parquet previews are not subject to the 50 MB inline preview limit that applies to other artifact types. To read a file in pages the viewer first needs its total size: it uses the size already recorded against the artifact where that is known, and otherwise asks storage for the file's first byte and takes the total from the response. Only where neither is available does it fall back to downloading the whole file, which is subject to the 50 MB limit and reports **This parquet file is too large to preview** above it.
 - **Row and column counts are exact from the start**, because they come from the file's metadata rather than from the rows that have loaded so far.
+- **Only uncompressed and Snappy-compressed files can be previewed.** The viewer checks the compression codec recorded in the file's metadata before it decodes anything, so a file written with ZSTD, GZIP, Brotli, or LZ4 shows a **Can't preview this file** notice naming the codec rather than a partial table or a generic error. The file itself is unaffected; only the in-browser preview is. If a **Load more** or **Load max** fetch fails for any reason, the notification says why: _"Failed to load more rows: …"_.
 - **Download schema**: a **Download schema** button in the viewer header saves the file's column layout — names, types, and nullability — as a `schema.json` file.
 
 Use the standalone artifact preview page (below) when you need to share a view of an artifact or browse it on its own dedicated page — the tabular viewer there behaves the same way but uses the full window height.

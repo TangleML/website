@@ -44,6 +44,8 @@ const sidebars: SidebarsConfig = {
         'user-guide/compare-runs',
         'user-guide/component-search',
         'user-guide/remote-pipelines',
+        'user-guide/projects',
+        'user-guide/tangent',
       ],
     },
     {

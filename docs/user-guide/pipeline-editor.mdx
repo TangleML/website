@@ -36,14 +36,14 @@ For a [remote pipeline](/docs/user-guide/remote-pipelines), **Move to folder** a
 
 ### View
 
-- **Auto-layout** — re-arrange the graph using one of four algorithms: **Sugiyama**, **Sugiyama Centered**, **Compact**, or **Spread**. Sugiyama is bound to a keyboard shortcut, shown next to the item.
+- **Auto-layout** — re-arrange the graph using one of four algorithms: **Sugiyama**, **Sugiyama Centered**, **Compact**, or **Spread**. Sugiyama is bound to a keyboard shortcut, shown next to the item. The layout leaves room for every node at its full size, even when you run it zoomed out far enough for nodes to be drawn in their simplified form, so collapsed and expanded tasks alike keep their spacing when you zoom back in.
 - **View YAML** — open the full pipeline definition in a fullscreen, read-only viewer.
 - **Focus mode** — a checkbox that hides the docked windows, apart from **Properties**, so you can concentrate on the canvas. Floating windows and the menu bar stay, and the canvas gets a coloured outline while focus mode is on. Turning it off brings your layout back exactly as it was. Also available via a keyboard shortcut.
 
 ### Runs
 
 - **Submit Run** — submit the pipeline as-is.
-- **Submit with Arguments** — open a dialog to review and set argument values before submitting.
+- **Submit with Arguments** — open a dialog to review and set argument values before submitting. On deployments with [Projects](/docs/user-guide/projects), the dialog also has a **Project** select, defaulting to **No project**, whenever the pipeline belongs to a project.
 
 While the pipeline has validation errors, both items are disabled and the menu shows how many issues there are, for example `3 validation issues`.
 
@@ -79,6 +79,7 @@ The **Node** menu appears only while a single task, pipeline input, or pipeline 
 
 At the right of the menu bar:
 
+- **Project badge** — on deployments with [Projects](/docs/user-guide/projects), a badge beside **Submit Run** names the project that runs of this pipeline go to, or reads **No project**. Its menu, headed **Runs go to**, lists the projects that hold this pipeline, with **Add to a project...** to put the pipeline into one of your projects and **Remove from &lt;project&gt;** to take it out again. The choice is kept in the editor's address, and the same badge appears in the **Runs & Submissions** window. See [Attributing runs to a project](/docs/user-guide/projects#attributing-runs-to-a-project).
 - **Submit Run** — a quick-run button that submits the pipeline as-is. When the pipeline has validation problems, the button reports them on hover — either **Pipeline has validation errors** (which blocks submission) or **Pipeline has validation warnings**. To set argument values first, use **Runs → Submit with Arguments** or the **Runs & Submissions** window. After you submit, a **Pipeline successfully submitted** notification offers **View Run**, and the editor stays open.
 - **Auto-save indicator** — shows **Auto-save enabled** normally, **Saving…** while a save is in flight, and **Last saved at** with the time once a save has finished, so you can tell your work has been persisted without saving manually. Click it to save right away. If a save fails, the icon turns red and its tooltip gives the reason; click it to retry. A new [remote pipeline](/docs/user-guide/remote-pipelines) that has not been saved yet reads **Draft — saved after your first edit**.
 
