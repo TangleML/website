@@ -36,7 +36,7 @@ The menu bar spans the top of the run view with the TangleML logo, the pipeline'
 
 ### View
 
-**Auto-layout** re-arranges the execution graph using the same algorithms as the editor — **Sugiyama**, **Sugiyama Centered**, **Compact**, and **Spread**. `Cmd/Ctrl` + `Shift` + `L` applies **Sugiyama**.
+**Auto-layout** re-arranges the execution graph using the same algorithms as the editor — **Sugiyama**, **Sugiyama Centered**, **Compact**, and **Spread**. `Cmd/Ctrl` + `Shift` + `L` applies **Sugiyama**. The layout leaves room for every node at its full size, even when you run it zoomed out far enough for tasks to be drawn in their simplified form, so zooming back in afterwards does not reveal overlapping nodes.
 
 A run whose pipeline has no saved node positions, such as one written as YAML, is laid out automatically with **Sugiyama** when you open it, and again when you enter each of its subgraphs. Layout changes in the run view, whether automatic, from **Auto-layout**, or from dragging nodes, are never saved, so the run looks the same the next time you open it.
 
@@ -67,7 +67,7 @@ The **Run Tools** window collects the actions available for the run:
 - **Inspect pipeline** — open the run's pipeline in the editor. When the backend recorded which [remote pipeline](/docs/user-guide/remote-pipelines) the run came from, this opens that remote pipeline. The backend records it for runs it starts from a saved remote pipeline, such as triggered runs. Runs submitted from the editor do not record it, so for those the button looks for a pipeline of the same name in your browser storage, and is shown only when it finds one.
 - **Clone pipeline** — create a new pipeline from this run and open it in the editor. It is saved wherever your new pipelines are saved: in your browser, or on the backend if your deployment uses [remote pipelines](/docs/user-guide/remote-pipelines). The copy is named after the pipeline plus a timestamp, its inputs are pre-filled with this run's arguments (secrets excepted), and every task's cache setting is removed.
 - **Cancel run** — stop a run that is still in progress. Shown only to the user who created the run, and disabled while the backend is unavailable. Once cancelled, the button stays disabled and reads **Run cancelled** on hover.
-- **Rerun pipeline** — submit the same pipeline again with the same arguments, straight away and without a confirmation, then open the new run. Shown once the run has finished.
+- **Rerun pipeline** — submit the same pipeline again with the same arguments, straight away and without a confirmation, then open the new run. Shown once the run has finished. If the original run belongs to a [project](/docs/user-guide/projects), the new run is filed under the same project.
 
 `Cmd/Ctrl` + click on **Inspect pipeline** or **Clone pipeline** opens the result in a new tab. When the window is floating it lays the tools out in a row; docked, it stacks them vertically.
 
@@ -75,9 +75,12 @@ The **Run Tools** window collects the actions available for the run:
 
 The **Run Details** window opens on the pipeline's name, which you can click to copy, followed by the run's overall status (for example **Running**) and a status bar summarising how many of the run's tasks have succeeded, failed, or are still running. Beside the status sit a **View YAML** button and an overflow menu with **Inspect Pipeline**, **Clone Pipeline**, **Export YAML**, and, depending on the run's state, **Cancel Run** or **Rerun Pipeline**.
 
+On deployments with [Tangent](/docs/user-guide/tangent), **Open in Tangent** follows under the status bar, joined by **Debug in Tangent** when the run failed. Either opens the run beside an agent chat in one of the run's projects, asking you to pick or create a project when the run does not belong to exactly one. See [What changes when Tangent is on](/docs/user-guide/tangent#what-changes-when-tangent-is-on).
+
 The rest of the window is organised into collapsible sections:
 
 - **Run Info** — run id, execution id, who created the run, and when. Where the run recorded how it was started, a line below shows an icon and a sentence naming the source — see [Run origin](#run-origin).
+- **Project** — the [project](/docs/user-guide/projects) this run was submitted into, with its name, description, what it holds, and an **Open project** button. A run submitted into several projects lists them all under **Projects**. The section appears only when the run belongs to a project that still exists, and a run's projects are fixed when it is submitted — see [Attributing runs to a project](/docs/user-guide/projects#attributing-runs-to-a-project).
 - **Details** — the pipeline's description and its tags, followed by three blocks:
   - **Pipeline Annotations** — annotations carried by the pipeline, minus platform bookkeeping.
   - **Pipeline Notes** and **Run Notes** — the pipeline's own notes, plus a notes field for this run specifically. Run notes are editable by whoever created the run and read-only for everyone else, so you can record what a run was for without touching the pipeline. They are saved when you click away from the field.
@@ -134,7 +137,7 @@ Selecting one or more nodes and pressing `Cmd/Ctrl` + `C` copies them so you can
 
 The **Logs** tab shows the container's output in an **Execution Logs** viewer. It refreshes every few seconds while the task is running, pending, or cancelling, and opens scrolled to the end. A task that never launched shows **No logs available**.
 
-When the execution system reports an error of its own, for example because the task could not be launched, a red **System error** box above the viewers gives its message in one line. For a Python traceback that is the final exception, such as `ValueError: …`, and any links in it can be clicked. The full text follows in a **System Error Logs** viewer.
+When the execution system reports an error of its own, for example because the task could not be launched, a red **System error** box above the viewers gives its message in one line. For a Python traceback that is the final exception, such as `ValueError: …`, and any links in it can be clicked. The message can be selected and copied straight from the box, even though the rest of the run view does not allow text selection; the same goes for the **Error loading logs** box shown when the logs themselves cannot be loaded. The full text follows in a **System Error Logs** viewer.
 
 Three controls sit in the logs panel's own header: **Pop out logs** moves the logs into a `Logs: <task>` window you can dock, float, or resize, opened at a width that fits the longest line in the log rather than a fixed size; **Open logs in a new tab** opens them on their own page, which you can share or keep open beside the run; and **View fullscreen** expands the panel to fill the screen, with `Esc` to leave it again. When the backend is unavailable the new-tab control is disabled and says so on hover. Some deployments also show execution events above the logs.
 
@@ -146,11 +149,16 @@ The **Execution Details** section on the **Details** tab describes where and how
 | --- | ----- |
 | **Exit Code** | The container's exit code when it failed. `(Out of Memory)` is added when the code means the container ran out of memory |
 | **Started** and **Completed in** | When the container started, and how long it ran |
+| **Last change** | While the task is still going: how long ago the backend last saw something about the task change, such as its status, with the exact time in brackets — for example `45s ago (Nov 16, 09:43 AM)`. The relative part counts up every second, and changes older than a day read `1 day ago` or `N days ago`. The row disappears once the task finishes, since **Completed in** then shows the end time, and is never shown for subgraph tasks or on backends that do not report the time |
 | **Cluster** | The cluster the task ran on, named the same way as in the editor's [compute resources](/docs/user-guide/pipeline-editor#compute-resources) picker. A cluster your deployment no longer lists shows its raw key instead |
 | **Job name** and **Pod Name** | Identifiers of the job and pod that ran the container, where the launcher records them |
 | Links | Rows the backend attaches to the execution, such as a link to the job's page in the system that ran it. Each opens in a new tab |
 
 Which link rows appear depends on how your deployment is set up. A launcher adds them to the execution's container state, so different backends can point you at their own consoles. Subgraph tasks show only the execution ID.
+
+While the task is pending, running, or being cancelled, the section refreshes every 5 seconds, so **Last change** and the other rows stay current without reopening the panel. It stops refreshing once the task finishes.
+
+**Last change** is not a heartbeat. It moves when the backend notices a change to the task, such as a new status, not every time the backend checks on it, so a healthy task that has been running for a long time without any change also shows an old time. Its value is in spotting a task that has gone a long time without any change at all.
 
 ## Subgraphs
 

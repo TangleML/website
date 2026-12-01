@@ -1,0 +1,86 @@
+---
+id: projects
+title: Projects
+description: Group the pipelines, documents and runs that belong to one piece of work — creating projects, adding resources, attributing runs, sharing, and what a deployment needs. Requires a backend you provide yourself.
+---
+
+# Projects
+
+:::danger Requires a backend you build yourself
+Projects rely on project and workspace APIs that the open-source TangleML backend **does not provide**. These include `/api/projects/`, `/api/projects/{project_id}/resources/`, `/api/projects/{project_id}/runs`, and `/api/workspaces/`. Studio assumes those endpoints exist and behave a particular way, and it does not check for them first. **Do not expect Projects to work unless your deployment's backend implements them.**
+
+Against the open-source backend, the **Projects** page shows **Error loading projects**, the **My Projects** block on the home page reads **No projects yet.**, and no project can be created. The rest of Studio is unaffected. If you would rather not see the entry at all, turn **Projects** off under **Settings → Beta Features**.
+:::
+
+A **project** groups the pipelines, documents, and runs that belong to one piece of work, so they can be found together and shared with one link. Projects are stored on the backend. Each belongs to a **workspace**, which your deployment's administrator sets up; Studio cannot create workspaces itself.
+
+Projects are on by default. They appear in the dashboard sidebar as **Projects**, marked **Beta**, right after **All Runs**, and as a **My Projects** block on **My Dashboard**. Both are hidden until a backend is configured and reachable.
+
+:::info
+On deployments that also enable [Tangent](/docs/user-guide/tangent), the sidebar entry reads **Tangent** instead and a project opens in the Tangent page, where you work on it with an agent. This guide describes projects on their own. Everything here still applies when Tangent is on, and the project page described below stays reachable through **Details** in a project's menu.
+:::
+
+## The Projects page
+
+**Projects** lists the projects you created, with any you have pinned first, as cards. Each card shows the project's name and description, what it holds (**Empty**, or a summary such as `2 pipelines · 1 document`), its workspace, and when it was created and last updated. Click a card to open the project. Its **⋮** menu offers **Pin project** or **Unpin project**, **Share project**, and **Delete project**.
+
+The page shows 24 projects at a time, with **Load more projects** and a `Showing X of Y.` count beneath them. There is no list of everyone's projects: you see your own, plus any you have pinned. Pinning is therefore also how a project someone shared with you stays within reach. Pinned projects are listed under **Favorites** as well.
+
+### Creating a project
+
+A dashed **New project** card at the start of the grid opens the **New Project** dialog:
+
+| Field | Notes |
+| ----- | ----- |
+| **Name** | Required. |
+| **Workspace** | Shown only when more than one workspace is active. The workspace cannot be changed after the project is created. |
+| **Description (optional)** | What the project is for. It can be edited later on the project page. |
+
+**Create** saves the project, confirms with **Project created**, and opens it.
+
+When the backend has no active workspace, the **New project** card is not offered and a notice above the grid reads **Projects cannot be created yet. Contact your Tangle Admin for help.** If the workspaces cannot be loaded at all, the notice says so and includes the error.
+
+## The project page
+
+A project opens at `/projects/<id>`. The header has **Back to projects**, the project's name, a pin button, and the name of its workspace. A project that does not exist, or has been deleted, shows **Project not found**. The rest of the page is three columns.
+
+### Resources
+
+The **Resources** column lists what the project holds, grouped into **Pipelines** and **Documents**, with each row's name and when it was added. Until something is added it reads **Nothing in this project yet**. The **Add** menu offers:
+
+- **Pipeline** opens **Add a pipeline**, which lists the pipelines saved in this browser with a **Search pipelines** box, marking any already in the project as **Added**. As the dialog says, *Pipelines are stored in this browser, so a project can name one but cannot share it*: a teammate opening the project in their own browser sees such a pipeline as **Not in this browser**. To put a [remote pipeline](/docs/user-guide/remote-pipelines) into a project, open it in the editor and use the project badge described under [Attributing runs to a project](#attributing-runs-to-a-project).
+- **Document** opens **Add Document**. Drop a text file onto **Drop a text file here, or browse**, or type a **Title** and **Content** yourself. Only text files are accepted: anything else is refused with a message such as *isn't a text file. Only text can be added as a document.* Documents are a good place for notes, model cards, and other context that belongs with the work.
+
+Hover a row for its remove button. A pipeline is only taken out of the project, after the question **Remove "&lt;name&gt;" from this project?**, and the pipeline itself is untouched. A document exists only in the project, so its button deletes it, after **Delete "&lt;name&gt;"?** and a warning that this is the only copy.
+
+Below the resources, **Runs** lists the runs attributed to this project, each with its pipeline, status, and start time, with **Load more runs** when there are more. A project nobody has run anything in reads **Nothing in this project has been run yet**. Runs join a project when they are submitted (see below) and cannot be added or removed here.
+
+### Resource preview
+
+Selecting a row fills the middle column, which otherwise reads **Nothing selected**.
+
+- A **pipeline** shows its YAML with a **Valid** or **Not valid** badge, **Open in the editor**, and **Run pipeline**. **Run pipeline** opens the run-arguments dialog and submits the run into this project, confirmed by **Run started in this project**. A pipeline that does not validate cannot be run from here; the button says so when you hover it.
+- A **document** opens in an editor. Type to change it; **Unsaved changes** appears while there are any. **Save**, or `Cmd/Ctrl` + `S`, writes the text back to the project, and **Discard** returns to what is saved. If the document is changed elsewhere while you have unsaved edits, for example by an agent, a banner says so: **Save** replaces that version with yours, **Discard** loads it instead. Selecting another document opens a fresh editor, so a draft can never be saved into the wrong document.
+- A **run** that was attached to the project shows **Open the run**, which takes you to its [run view](/docs/user-guide/run-view).
+
+### Details
+
+The right column holds an editable **Description**, saved when you leave the field, followed by **Created by**, **Created**, and **Updated**, and three actions:
+
+- **Rename project** opens the **Rename Project** dialog and confirms with **Project renamed**.
+- **Share project** copies the project's address to the clipboard, confirmed by **Project URL copied to clipboard**. The link has the form `/projects/<id>`, or `/tangent/<id>` on deployments with Tangent, and your teammate must be using the same backend for it to open. Someone whose Studio has Tangent turned off is taken to the project page by either link.
+- **Delete project** asks **Delete "&lt;name&gt;"?** and warns that it permanently deletes the project and everything in it, naming what else will be deleted, or noting that the project is empty. **Continue** deletes it, confirms with **Project deleted** (and how many resources went with it), and returns you to **Projects**. The documents a project holds are deleted with it; the pipelines and runs it referenced are not.
+
+## Attributing runs to a project
+
+A run belongs to a project from the moment it is submitted, and cannot be moved into one afterwards. There are three ways to submit into a project:
+
+1. **Run pipeline** on the [project page](#resource-preview), which always files the run under that project.
+2. **The project badge in the editor.** On deployments with Projects, a badge sits in the menu bar beside **Submit Run**, reading the project's name or **No project**. Its menu, headed **Runs go to**, lists **No project** and the projects that already hold this pipeline. **Add to a project...** opens a dialog to pick one of your projects, explaining that *Runs of "&lt;pipeline&gt;" can then be attributed to the project you pick*, and confirms with **Added to project**; **Remove from &lt;project&gt;** takes the pipeline out again. Your choice is kept in the editor's address as `?projectId=`, so a link to the editor can carry it. The same badge appears in the editor's **Runs & Submissions** window.
+3. **Submit with Arguments**, whose dialog has a **Project** select, defaulting to **No project**, whenever the pipeline belongs to a project.
+
+Once attributed, the run appears in the project's **Runs** list, and its [run view](/docs/user-guide/run-view#run-details) shows a **Project** section with the project's name, description, what it holds, and **Open project**. A run submitted into several projects lists them all under **Projects**. **Rerun pipeline** files the new run under the same projects as the original.
+
+## Turning Projects off
+
+**Projects** is listed under **Settings → Beta Features**, switched on. Turning it off hides the sidebar entry and the **My Projects** block, sends `/projects` links to the dashboard, and hides project entries in **Favorites** and **Recently Viewed** without deleting them. New runs are no longer attributed to projects, and reruns stop carrying them. Turning Projects off also turns off [Tangent](/docs/user-guide/tangent), which depends on it; turning Projects back on restores whatever you had chosen for Tangent.

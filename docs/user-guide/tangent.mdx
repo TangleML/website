@@ -1,0 +1,103 @@
+---
+id: tangent
+title: Tangent
+description: Work on a project with an AI agent that builds, runs and debugs its pipelines — what Tangent needs, the Tangent page, sessions, the workarea, and sharing a chat. Requires a backend and a Tangent server you provide yourself.
+---
+
+# Tangent
+
+:::danger Requires a backend and a Tangent server you build yourself
+Tangent builds on [Projects](/docs/user-guide/projects), so it needs the project and workspace APIs that the open-source TangleML backend **does not provide**. On top of those it needs a **Tangent server**: the workspace a project belongs to must record the server's address, the server must serve the chat runtime that Studio embeds and have the `tangle` agent bundle installed, and an AI provider must be configured under **Settings → AI Configuration**. None of this ships with the open-source backend. **Without all of it, Tangent cannot open a project.**
+
+Tangent is on by default even so. On a deployment without a Tangent server you see the Tangent page in place of the Projects page, and opening a project ends in **Tangent isn't configured** or **Tangent isn't reachable**. Turn **Tangent** off under **Settings → Beta Features** to get the plain [Projects](/docs/user-guide/projects) pages back.
+:::
+
+Tangent turns a project into a place to work with an agent. Each **session** is a chat with an agent, called **Prime**, that can build, run, and debug the pipelines in the project, open what it produces beside the chat, and hand parts of the work to sub-agents. Everything a session makes stays in the project, so a teammate who opens the project later finds the pipelines, runs, documents, and conversations in one place.
+
+The Tangent server, and the chat runtime Studio embeds from it, come from a separate open-source project, [tangent-shell](https://github.com/TangleML/tangent-shell). Setting it up is a deployment task and is not covered here.
+
+## What changes when Tangent is on
+
+- **The sidebar entry.** **Tangent**, marked **Beta**, is the first item in the dashboard sidebar and replaces **Projects**. It opens the same page.
+- **The Tangent page.** The page is headed **Tangent**, with *Ask an agent to build, run and debug your pipelines. Every session keeps its work in a project.* Under **What should we build?** sits a prompt box, **Start a new session**, with a model picker, a workspace select when more than one workspace is active, and a **Start session** button; `Enter` sends too. Submitting a prompt creates a project named from it and opens the project in Tangent, where the prompt runs as the first turn. Your projects follow below under **Projects**, as described in [Projects](/docs/user-guide/projects#the-projects-page). When something is missing, a line under the box says what: *Connect an AI provider in Settings to start a session.* with an **Open AI settings** button, *Connect a backend to enable agentic features in Tangle*, or the notice that no workspace is active.
+- **Where projects open.** Project cards, the **New Project** dialog, and **Open project** in a run all open the project in Tangent, at `/tangent/<id>`. A card's menu gains **Details**, which opens the three-column [project page](/docs/user-guide/projects#the-project-page) instead. That page gains a **New session** button, an **Instructions** field (*Standing context for agents working on this project*, shared with every agent in every session of the project), and an **Agent sessions** list whose rows open in Tangent.
+- **The run view.** **Run Details** offers **Open in Tangent** on every run, and **Debug in Tangent** as well on a failed run, under the status bar. If the run belongs to exactly one existing project, it opens there as a tab beside the chat. Otherwise a dialog titled with the button's label asks you to *Pick a project to work in, or start a new one*, with a **Search projects** box, the run's own projects under **This run's projects**, **Your projects**, a **New project** option, and **Confirm**. The buttons are offered on the run's own page, not on a run opened inside Tangent.
+- **Settings.** A **VS Code Extension** page joins the settings sidebar, with **Download .vsix** and install instructions under **Cursor** and **Visual Studio Code** tabs. Whether the download works depends on your deployment serving the extension.
+- **My Projects.** The empty state on **My Dashboard** reads *No projects yet — start a session to make one.*, and a project's summary counts its **agent sessions** alongside its pipelines and documents.
+
+## The Tangent page for a project
+
+A project opens in Tangent at `/tangent/<id>`, full screen, with its own top bar and a link home. While it loads the page reads **Loading project…**. A project that cannot be loaded shows **Project not found** (*It has been deleted, or you do not have access to it.*) or **Project unavailable** (*This project could not be loaded. The projects service may not be available in this environment.*).
+
+The page has a dock on the left holding two windows, **Projects** and **Assets**, the chat in the centre, and the **workarea** on the right where pipelines, runs, and files open as tabs. The two windows can be moved to a popover on the right or floated, but not closed, and the dock folds away on narrow screens. The chat can be resized against the workarea.
+
+### The Projects window
+
+The window's header has **New chat**, which starts a new session in the current project, plus **New project** and **All projects**. A **Search projects and sessions** box filters everything below it, and reads **No matching projects or sessions** when nothing matches.
+
+Projects are listed under **Pinned** first, then **Projects**. When your projects span more than one workspace, the list is split into one section per workspace instead, sorted by name, each with the workspace's icon and a chevron that folds its projects away; the window remembers which sections you closed. A project from a workspace you cannot see, such as one opened from a shared link, is listed last under **Other workspace**.
+
+Each project expands to its sessions: **No sessions yet**, or the newest five with **Show more** for the rest. A session row shows **Working**, **Finished**, or **Last run failed** while its state is news to you, and reveals **Rename** (the **Rename session** dialog) and **Share** when you hover it. A new session is called **New Tangent session** until you rename it; unnamed sessions are listed as **Session N**. The project's own menu adds **Rename project** to the pin, share, and delete actions of the Projects page.
+
+### The Assets window
+
+**Assets** shows what the project holds, with a **Search this project** box and four sections: **Reports**, **Runs**, **Pipelines**, and **Documents**. Each section lists its newest five, with **Show all N** and **Show fewer**, and **Runs** has **Load older runs**. An empty section says so: **Nothing has been pinned as a report yet**, **Nothing has been run yet**, **No pipelines yet**, **No documents yet**.
+
+Every section has a **+** button:
+
+- **Add a pipeline** picks a pipeline to add to the project. On deployments with [remote pipelines](/docs/user-guide/remote-pipelines) it has **Remote Pipelines** and **Local Pipelines** tabs; the remote tab has **Search by name or ID...** and an **Only my pipelines** switch.
+- **Add a pipeline run** lists runs with the same filters as the **All Runs** page, **Search by pipeline name...**, **Search by user...** with a **Me** button, **Date range (UTC)**, and **Annotation**. Filtering keeps the dialog open; click a run to attach it to the project.
+- **Add a document** is the same dialog as on the project page.
+
+Adding something the project already holds reads *&lt;name&gt; is already in this project*. Hover an item for **Archive**, which hides it from the lists for everyone working in the project; **Show archived** brings archived items back into view, with **Restore** on each.
+
+Clicking a pipeline, run, or document opens it in the workarea.
+
+### The chat
+
+The chat has a tab strip with **Prime** and one tab per sub-agent Prime has started, and a **Project settings** button. The settings dialog holds the project's **Description** and **Instructions for agents**, a **Connections** group with **VS Code** (**Connect VS Code**) and **Agents** (**Attach a local agent** and **View agent log**), and a **Secrets** group when the project has secrets.
+
+The conversation itself, its message controls, and the file viewer for most artifacts are drawn by the Tangent server's own runtime, which Studio embeds. They can change independently of Studio, so they are not described here.
+
+### Sessions
+
+Press **New chat** to start a session. Tangent also starts one for you when you arrive, provided an AI provider is configured, if the project has no sessions yet, if you came from the prompt box on the Tangent page, or if the link you followed asks for one with `?session=new`. An empty project opens its oldest pipeline or run in the workarea at the same time, or creates a new pipeline for you to start from.
+
+While there is no session the chat reads **No active session**, with *Choose New chat in the Projects panel to chat with Tangent.* If the last attempt to start one failed, it reads **Couldn't start a session** instead, gives the reason, and says *Choose New chat in the Projects panel to try again.* A Tangent server without the right agent bundle, for example, reports *This Tangent server doesn't have the "tangle" agent bundle installed.* Without an AI provider the chat shows **Connect an AI provider** and an **Open AI settings** button, and every control that would start a session is disabled with the same explanation.
+
+## The workarea
+
+Tangent opens things in the workarea as you and the agent work: a pipeline opens in the [pipeline editor](/docs/user-guide/pipeline-editor), a run in the [run view](/docs/user-guide/run-view), a document in the same editor as on the project page, and a text file the agent produced, such as a SQL query or a Python script, in a read-only code viewer with a **Download** button that saves the file under its original name. HTML pages, Markdown, PDFs, images, and plain text, JSON, CSV, and log files open in the Tangent runtime's own viewer. Until something is open the workarea reads **Nothing open yet**, with *Tangent will open artifacts here as you work.* and a **Jump back in** list of things you had open before. The tabs you leave open are kept with the project, across its chats and your visits.
+
+Every pipeline and run in the workarea has a small toolbar in the top-right corner of its canvas:
+
+- **View** offers **Auto-layout** with the four algorithms, and for a pipeline also **View YAML** and **Focus mode**, which hides the docked panels. The focus mode keyboard shortcut works here too.
+- **Windows** lists the view's windows with a checkbox each, plus a **Views** submenu with the layout preset for the workarea, which brings the right-hand panels back to their default arrangement.
+
+A pipeline you cannot edit, such as one owned by someone else, carries a **Read only** badge in the same toolbar.
+
+## Sharing a chat
+
+Three kinds of link open a project in Tangent, and all of them need the recipient to be using the same backend and to have access to the project and session:
+
+- **The project.** **Share project**, in a project's menu or on its details page, copies `/tangent/<id>`. It opens the project with its most recent session.
+- **A session.** **Share** on a session row in the **Projects** window copies a link to that conversation, confirmed by **Session URL copied to clipboard**, even while another chat is open. Selecting a chat also updates the address bar, so copying the address from the browser works just as well. A link to a chat that is not in the project reads **That chat isn't available in this project.**
+- **A message.** The chat offers a link to an individual message. Opening it selects the session and the right agent tab, scrolls to the message, and highlights it, and reloading the page returns to the same spot. Choosing another chat or tab clears the highlight.
+
+A link can also ask Tangent to open something on arrival, which is how **Open in Tangent** in the run view brings the run into the workarea.
+
+## When Tangent cannot open a project
+
+Each of these screens has a **Try again** button that reloads the page:
+
+| Screen | Meaning |
+| ------ | ------- |
+| **Tangent isn't configured** | The project's workspace does not say where the Tangent server is. An administrator has to set the server's address on the workspace. |
+| **Tangent is misconfigured** | The workspace points at a local-network address, which a production build refuses. |
+| **Tangent isn't reachable** | Nothing answered at the configured address. Check that the Tangent server is running and that the workspace points at the right place. |
+
+## Turning Tangent off
+
+**Tangent** is listed under **Settings → Beta Features**, switched on, beneath **Projects**, which it depends on. Turning it off brings back the plain [Projects](/docs/user-guide/projects) pages: the sidebar entry reads **Projects** again, cards open the project page, and the run view loses its Tangent buttons. A Tangent link someone sends you then opens the project page instead. Turning **Projects** off takes Tangent with it.
+
+Whoever builds Studio decides whether Tangent is part of a deployment. In a build without it, the switch can be turned off but not back on, so turn it off only if you mean to.
